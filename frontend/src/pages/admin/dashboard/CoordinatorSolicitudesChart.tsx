@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { Card, CardHeader } from "@/components/ui/Card";
 import type { DateGrain } from "@/types/dashboard/charts";
-import { KIND_COLOR, buildCoordinatorChartData, formatCost, grainLabel } from "@/utils/dashboard.utils";
+import { KIND_COLOR, buildCoordinatorChartData, formatCost, grainLabel } from "@/utils/dashboard/dashboard.utils";
 
 export function CoordinatorSolicitudesChart({
   series,

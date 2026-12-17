@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DashboardSummary } from "@/types/dashboard/dashboard";
 import type { DateGrain } from "@/types/dashboard/charts";
-import { inDateRange } from "@/utils/dashboard.utils";
+import { inDateRange } from "@/utils/dashboard/dashboard.utils";
 import { DashboardDateFilters } from "@/pages/admin/dashboard/DashboardDateFilters";
 import { CoordinatorSolicitudesChart } from "@/pages/admin/dashboard/CoordinatorSolicitudesChart";
 import { FailuresSeverityChart, KpiRow, MaintenanceTimeSeriesChart } from "@/pages/admin/dashboard/OverviewWidgets";

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DashboardSummary } from "@/types/dashboard/dashboard";
 import type { DateGrain } from "@/types/dashboard/charts";
-import { formatWeekday, grainKey, grainLabel, inDateRange } from "@/utils/dashboard.utils";
+import { formatWeekday, grainKey, grainLabel, inDateRange } from "@/utils/dashboard/dashboard.utils";
 import { AreaOpsKpis } from "@/pages/admin/dashboard/AreaOpsKpis";
 import { AreaOpsDateFilters } from "@/pages/admin/dashboard/AreaOpsDateFilters";
 import { AreaOpsStatusPie } from "@/pages/admin/dashboard/AreaOpsStatusPie";

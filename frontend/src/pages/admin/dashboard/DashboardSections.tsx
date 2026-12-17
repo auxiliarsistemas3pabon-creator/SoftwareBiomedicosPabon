@@ -3,7 +3,7 @@ import { Activity, CheckCircle2 } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import type { DashboardSummary } from "@/types/dashboard/dashboard";
-import { formatHours } from "@/utils/dashboard.utils";
+import { formatHours } from "@/utils/dashboard/dashboard.utils";
 
 export function MyTasksSection({
   schedules,

@@ -22,7 +22,7 @@ import type {
   MaintenanceMonthBucket,
 } from "@/types/dashboard/dashboard";
 import type { EquipmentStatus } from "@/types/equipment/equipment";
-import { KIND_COLOR, MonthLabel, SEVERITY_LABEL, STATUS_COLOR, STATUS_LABEL, formatCost } from "@/utils/dashboard.utils";
+import { KIND_COLOR, MonthLabel, SEVERITY_LABEL, STATUS_COLOR, STATUS_LABEL, formatCost } from "@/utils/dashboard/dashboard.utils";
 
 export function KpiRow({
   data,
