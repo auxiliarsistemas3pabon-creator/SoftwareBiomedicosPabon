@@ -37,4 +37,4 @@ Write-Host "Crea tu usuario admin (no hay datos semilla):" -ForegroundColor Yell
 Write-Host "  docker compose exec web python manage.py createsuperuser"
 Write-Host ""
 Write-Host "Frontend web:  cd ..\frontend ; pnpm dev   -> http://127.0.0.1:5173"
-Write-Host "App movil:     cd ..\EbMobile ; npm start"
+Write-Host "App movil:     cd ..\mobil ; npm start"
