@@ -17,3 +17,9 @@ ipython==9.16.1
 
 # --- Celery monitoring (UI) ---
 flower==2.1.0
+
+# --- Seguridad y rendimiento ---
+bandit==1.9.4
+pip-audit==32.0.1
+pytest-benchmark==7.1.0
+locust==2.48.0
