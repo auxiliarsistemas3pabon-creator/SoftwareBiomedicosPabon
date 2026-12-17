@@ -5,7 +5,7 @@ inventario de equipos biomédicos de una clínica, su mantenimiento preventivo/c
 fallas reportadas, agendamiento y usuarios por sede.
 
 Consume la API REST de [`backend`](../backend) (Django). Existe además una
-réplica funcional para móvil en [`EbMobile`](../EbMobile) (React Native / Expo) que
+réplica funcional para móvil en [`mobil`](../mobil) (React Native / Expo) que
 comparte los mismos servicios, tipos y reglas de permisos.
 
 ## Stack técnico
@@ -113,4 +113,4 @@ la sección de Configuración arriba.
 ## Proyectos relacionados
 
 - [`backend`](../backend) — API REST en Django que consume este frontend
-- [`EbMobile`](../EbMobile) — app móvil (React Native/Expo) equivalente a este frontend
+- [`mobil`](../mobil) — app móvil (React Native/Expo) equivalente a este frontend

@@ -2,7 +2,7 @@
 
 API REST del **Sistema de Gestión de Equipos Biomédicos** (PBioSoft). Centraliza el inventario, las hojas de vida, las solicitudes de mantenimiento, las órdenes de trabajo, el historial ya ejecutado, las fallas y los usuarios por sede, para que la clínica deje de manejar esa información a mano.
 
-La consume el frontend web (`frontend`) y la app móvil (`EbMobile`). Una sola API, dos formas de autenticarse.
+La consume el frontend web (`frontend`) y la app móvil (`mobil`). Una sola API, dos formas de autenticarse.
 
 ## Qué cubre
 
