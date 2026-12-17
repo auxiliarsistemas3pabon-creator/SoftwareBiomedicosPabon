@@ -9,7 +9,7 @@ API:
 |---|---|---|
 | [`backend/`](backend) | Backend / API REST | Django + DRF + Postgres + Redis/Celery |
 | [`frontend/`](frontend) | Frontend web (panel admin) | React + Vite + TypeScript |
-| [`EbMobile/`](EbMobile) | App móvil (réplica funcional del web) | React Native + Expo |
+| [`mobil/`](mobil) | App móvil (réplica funcional del web) | React Native + Expo |
 
 Cada carpeta tiene su propio README/documentación con el detalle de
 instalación, variables de entorno y scripts — este archivo es solo el mapa de
@@ -30,7 +30,7 @@ cómo encajan las tres piezas y cómo levantarlas juntas en local.
               ┌─────────────┘          └─────────────┐
               ▼                                       ▼
   ┌───────────────────────┐              ┌───────────────────────┐
-  │ frontend│              │       EbMobile         │
+  │ frontend│              │       mobil         │
   │  React + Vite (web)    │              │  React Native + Expo   │
   │  :5173 (proxy /api)    │              │                        │
   └───────────────────────┘              └───────────────────────┘
@@ -45,10 +45,10 @@ de forma distinta (ver [`backend/api/v1/common/authentication.py`](backend/api/v
 - **Móvil**: login clásico, el JWT viaja en el header `Authorization: Bearer`
   y se guarda en `expo-secure-store` (Keychain/EncryptedSharedPreferences).
 
-`frontend` y `EbMobile` son intencionalmente una "réplica
+`frontend` y `mobil` son intencionalmente una "réplica
 funcional" el uno del otro (mismas reglas de negocio, permisos por rol y
 normalización de errores) — ver el porqué en
-[`EbMobile/DOCUMENTACION.md`](EbMobile/DOCUMENTACION.md#13-reuso-de-conocimiento-del-web).
+[`mobil/DOCUMENTACION.md`](mobil/DOCUMENTACION.md#13-reuso-de-conocimiento-del-web).
 Como consecuencia, `src/types/` y `src/services/` están duplicados a mano
 entre ambos proyectos. Para que esa duplicación no se desincronice con el
 contrato real de la API, el backend expone su schema OpenAPI y ambos
@@ -71,13 +71,13 @@ pnpm install && pnpm dev
 # -> http://127.0.0.1:5173 (el proxy de Vite habla con :8000)
 
 # 3. App móvil (en otra terminal, opcional)
-cd ../EbMobile
-# Configure EbMobile/.env locally for your emulator or device
+cd ../mobil
+# Configure mobil/.env locally for your emulator or device
 npm install && npm start
 ```
 
 El backend carga su archivo local `backend/.env`; Vite y Expo leen `frontend/.env`
-y `EbMobile/.env`, respectivamente. Los archivos `.env` están excluidos de Git.
+y `mobil/.env`, respectivamente. Los archivos `.env` están excluidos de Git.
 Configura los valores requeridos a partir de las variables leídas por
 `backend/config/settings/` y la configuración Compose. En web usa
 `VITE_API_BASE_URL=/api/v1`; en móvil usa `EXPO_PUBLIC_API_BASE_URL` con la URL
@@ -91,7 +91,7 @@ secretos deben inyectarse desde la plataforma de despliegue, nunca desde este re
 - **Backend**: [`backend/docs/postman/`](backend/docs/postman) (colección Postman) y Swagger/Redoc en
   `/api/docs/` y `/api/redoc/` con el servidor corriendo.
 - **Web**: [`frontend/README.md`](frontend/README.md)
-- **Móvil**: [`EbMobile/DOCUMENTACION.md`](EbMobile/DOCUMENTACION.md) (documento técnico extendido, incluye el porqué de cada decisión de stack)
+- **Móvil**: [`mobil/DOCUMENTACION.md`](mobil/DOCUMENTACION.md) (documento técnico extendido, incluye el porqué de cada decisión de stack)
 
 ## Tipos generados desde el schema OpenAPI
 
@@ -118,7 +118,7 @@ necesita el backend corriendo, solo el `.yaml` actualizado):
 
 ```bash
 cd frontend && npm run generate:api-types
-cd EbMobile && npm run generate:api-types
+cd mobil && npm run generate:api-types
 ```
 
 Esto produce `src/types/api-schema.d.ts` en cada proyecto (versionado en git,
