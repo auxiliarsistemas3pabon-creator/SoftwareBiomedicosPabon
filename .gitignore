@@ -1,0 +1,8 @@
+docs
+.vscode/
+
+# Local environment files can contain credentials. Never commit them.
+**/.env
+**/.env.*
+# Configuración local de Claude Code
+.claude/
