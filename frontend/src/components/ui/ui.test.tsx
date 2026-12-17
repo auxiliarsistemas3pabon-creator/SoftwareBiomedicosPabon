@@ -7,7 +7,6 @@ import { Badge } from "./Badge";
 import { Card, CardHeader } from "./Card";
 import { Combobox, type ComboboxOption } from "./Combobox";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { Form } from "./Form";
 import { IconHint } from "./IconHint";
 import { Input } from "./Input";
 import { Modal } from "./Modal";
@@ -65,13 +64,6 @@ describe("Card / CardHeader", () => {
     rerender(<CardHeader title="T" compact />);
     expect(screen.getByText("T").className).toContain("text-sm");
     expect(screen.queryByText("S")).toBeNull();
-  });
-});
-
-describe("Form", () => {
-  it("renderiza un contenedor", () => {
-    const { container } = render(<Form />);
-    expect(container.firstChild).toBeInstanceOf(HTMLDivElement);
   });
 });
 
