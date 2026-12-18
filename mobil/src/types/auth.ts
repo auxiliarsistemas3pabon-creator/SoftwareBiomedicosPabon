@@ -33,6 +33,8 @@ export interface AssignedUser {
 export interface LoginRequest {
   username: string;
   password: string;
+  /** Código TOTP de 6 dígitos (verificación en dos pasos). */
+  otp?: string;
 }
 
 export interface LoginResponse {
