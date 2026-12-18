@@ -8,7 +8,6 @@ from users.models import UserRole
 
 from ..models import MaintenanceKind, MaintenanceRecord
 
-
 # EquipmentWorkOrder.service_type -> MaintenanceRecord.kind (dirección inversa,
 # para la orden que se creó sin venir de un mantenimiento).
 _RECORD_KIND_FROM_WO = {

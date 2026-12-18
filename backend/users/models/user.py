@@ -6,13 +6,14 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from .role import UserRole
-from ..validators.phone import phone_validator
 from ..managers.user import UserManager
+from ..validators.phone import phone_validator
+from .role import UserRole
+
 
 class User(AbstractUser):
     if TYPE_CHECKING:
-        def get_role_display(self) -> str: ... 
+        def get_role_display(self) -> str: ...
 
     email = models.CharField(_("Correo electrónico"),unique=True)
     first_name = models.CharField(_("Nombres"),max_length=150)
@@ -21,7 +22,7 @@ class User(AbstractUser):
         _("Rol"),
         choices=UserRole.choices,
         default=UserRole.TECNICO,
-    ) 
+    )
     phone = models.CharField(
         _("Teléfono"),
         max_length=30,

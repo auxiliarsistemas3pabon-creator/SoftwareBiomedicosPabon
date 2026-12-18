@@ -4,7 +4,6 @@ from types import SimpleNamespace
 from unittest import mock
 
 import pytest
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers as drf
@@ -16,12 +15,12 @@ from equipment.models import (
     EquipmentInstruction,
     EquipmentWorkOrder,
 )
-from workorders.models import WorkOrderSparePart
 from equipment.serializers import (
     EquipmentSerializer,
     EquipmentWorkOrderSerializer,
 )
 from users.tests.factories import IngenieroFactory, TecnicoFactory
+from workorders.models import WorkOrderSparePart
 
 from .factories import EquipmentFactory
 

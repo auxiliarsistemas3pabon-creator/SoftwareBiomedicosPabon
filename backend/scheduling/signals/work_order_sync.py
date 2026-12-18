@@ -9,7 +9,6 @@ from equipment.models import EquipmentWorkOrder
 
 from ..models import MaintenanceSchedule, ScheduledMaintenanceKind
 
-
 # Solicitud (kind) -> Orden de trabajo (service_type) / Registro (kind)
 _WO_SERVICE_TYPE = {
     ScheduledMaintenanceKind.PREVENTIVE: "PREVENTIVE",

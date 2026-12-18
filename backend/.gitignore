@@ -36,7 +36,6 @@ staticfiles/
 base_datos_limpios.csv
 base_datos_usuarios.csv
 
-users/management/commands/clean_users.py
 
 # Environments
 .env

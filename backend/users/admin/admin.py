@@ -6,6 +6,7 @@ from ..models import User
 from ..rules import assignable_roles, is_superadmin, visible_users
 from .superadmin import CustomUserSuperAdmin
 
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     list_display = (
@@ -30,7 +31,7 @@ class CustomUserAdmin(UserAdmin):
                 "role",
                 "is_active",
                 "is_staff",
-                "groups",                
+                "groups",
             ),
         }),
         (_("Fechas"),{"fields":("last_login","date_joined")}),

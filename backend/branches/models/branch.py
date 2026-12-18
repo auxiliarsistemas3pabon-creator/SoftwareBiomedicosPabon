@@ -1,8 +1,9 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _ 
+from django.utils.translation import gettext_lazy as _
 
 from ..managers.branch import BranchManager
 from ..validators.phone import phone_validator
+
 
 class Branch(models.Model):
     name = models.CharField(
@@ -65,6 +66,6 @@ class Branch(models.Model):
         if self.email == "":
             self.email = None
         super().save(*args,**kwargs)
-        
+
 
 

@@ -10,7 +10,6 @@ from users.models import UserRole
 
 from ..models import ScheduledMaintenanceKind
 
-
 _RECORD_KIND = {
     ScheduledMaintenanceKind.PREVENTIVE: MaintenanceKind.PREVENTIVE,
     ScheduledMaintenanceKind.REPAIR: MaintenanceKind.REPAIR,

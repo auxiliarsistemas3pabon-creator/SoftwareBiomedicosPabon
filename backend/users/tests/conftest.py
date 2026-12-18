@@ -1,6 +1,8 @@
 import pytest
 from rest_framework.test import APIClient
 
+from users.models import User
+
 from .factories import (
     AdminFactory,
     CoordinadorFactory,
@@ -54,9 +56,6 @@ def tecnico(db):
 def user(db):
     return UserFactory()
 
-import pytest
-
-from users.models import User
 
 
 @pytest.fixture

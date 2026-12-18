@@ -1,6 +1,6 @@
 from django.conf import settings
-
 from rest_framework.response import Response
+
 
 def _cookie_kwargs(max_age:int) -> dict:
     return {

@@ -4,7 +4,6 @@ from django.dispatch import receiver
 
 from ..models import MaintenanceSchedule, ScheduledMaintenanceKind
 
-
 _BUSY_EQUIPMENT_STATUSES = ("IN_MAINTENANCE", "IN_REPAIR")
 
 

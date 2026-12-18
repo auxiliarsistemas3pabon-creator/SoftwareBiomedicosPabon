@@ -29,8 +29,8 @@ THIRD_PARTY_APPS = [
 ]
 
 LOCAL_APPS: list[str] = [
-    "users",  
-    "branches",  
+    "users",
+    "branches",
     "catalog",
     "equipment",
     "workorders",

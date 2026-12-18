@@ -7,8 +7,6 @@ directo rompe el import. Aquí, en ejecución, la base es `object` (igual que un
 
 from typing import TYPE_CHECKING
 
-
-
 if TYPE_CHECKING:
     from factory.django import DjangoModelFactory
     from rest_framework import serializers

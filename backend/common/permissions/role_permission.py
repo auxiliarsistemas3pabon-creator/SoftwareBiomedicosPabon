@@ -1,8 +1,9 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 
-from .actions import VIEW,EDIT,_STANDARD_ACTIONS
+from .actions import _STANDARD_ACTIONS, EDIT, VIEW
 from .matrix_role import ROLE_MATRIX
+
 
 def role_can(role: str | None, resource: str, action:str) -> bool:
     return action in ROLE_MATRIX.get(role or "", {}).get(resource,frozenset())
@@ -20,7 +21,7 @@ class HasRolePermission(BasePermission):
 
 
     def has_permission(self,request,view) -> bool:
-        user = request.user 
+        user = request.user
         if not (user and user.is_authenticated):
             return False
 
@@ -35,10 +36,10 @@ class HasRolePermission(BasePermission):
         if needed is None:
             # @action custom o `metadata` (OPTIONS): read-only => VIEW, si no EDIT.
             readonly = request.method in ("GET","HEAD","OPTIONS") or (
-                action_name in getattr(view,"readonly_actions",()) 
+                action_name in getattr(view,"readonly_actions",())
             )
             needed = VIEW if readonly else EDIT
 
         return role_can(getattr(user,"role",None),resource,needed)
 
-        
+

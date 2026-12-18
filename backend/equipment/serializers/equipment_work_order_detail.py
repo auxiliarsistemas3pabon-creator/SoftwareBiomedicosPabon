@@ -8,7 +8,7 @@ from workorders.serializers import (
     WorkOrderSparePartSerializer,
 )
 
-from .equipment_work_order import EquipmentWorkOrderSerializer, _WORK_ORDER_FIELDS
+from .equipment_work_order import _WORK_ORDER_FIELDS, EquipmentWorkOrderSerializer
 
 
 class EquipmentWorkOrderDetailSerializer(EquipmentWorkOrderSerializer):

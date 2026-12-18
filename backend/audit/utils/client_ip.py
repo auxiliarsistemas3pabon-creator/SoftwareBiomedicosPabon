@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 def client_ip(request) -> str | None:
     if request is None:
         return None
@@ -7,5 +8,4 @@ def client_ip(request) -> str | None:
     if forwarded:
         return forwarded.split(",")[0].strip()
     return request.META.get("REMOTE_ADDR")
-    
-    
+

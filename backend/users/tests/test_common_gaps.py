@@ -7,15 +7,15 @@ from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import RequestFactory
 from django.urls import reverse
-from rest_framework import exceptions
+from rest_framework import exceptions, serializers
 from rest_framework.test import APIClient
 
 from common import authentication
-from common.scope import operativo_area
 from common.authentication import CookieJWTAuthentication
 from common.authentication.csrf_authentication import enforce_csrf
 from common.file_validation import ATTACHMENT_EXTENSIONS, validate_uploaded_file
 from common.permissions import HasRolePermission
+from common.scope import operativo_area
 
 from .factories import AdminFactory, TecnicoFactory, UserFactory
 
@@ -137,5 +137,5 @@ class TestFileValidationEmpty:
 
     def test_extension_no_permitida(self):
         f = SimpleUploadedFile("a.exe", b"MZ")
-        with pytest.raises(Exception):
+        with pytest.raises(serializers.ValidationError):
             validate_uploaded_file(f, allowed_extensions=ATTACHMENT_EXTENSIONS)

@@ -1,4 +1,4 @@
-from .equipment import EquipmentQuerySet, EquipmentManager
+from .equipment import EquipmentManager, EquipmentQuerySet
 
 __all__ = [
     "EquipmentQuerySet",

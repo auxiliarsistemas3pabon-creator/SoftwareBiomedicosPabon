@@ -1,8 +1,8 @@
 from django.utils.translation import gettext_lazy as _
-
 from rest_framework import serializers
 
-from .extensions import _MB,FILE_EXTENSION_RULES
+from .extensions import _MB, FILE_EXTENSION_RULES
+
 
 def validate_uploaded_file(value,*,allowed_extensions:frozenset[str]):
     """Valida tamaño, extensión y (cuando el formato lo permite) los magic
@@ -11,8 +11,8 @@ def validate_uploaded_file(value,*,allowed_extensions:frozenset[str]):
     if not value:
         return value
 
-    name = value.name or "" 
-    ext = name.rsplit(".",1)[-1].lower() if "." in name else "" 
+    name = value.name or ""
+    ext = name.rsplit(".",1)[-1].lower() if "." in name else ""
 
     if ext not in allowed_extensions or ext not in FILE_EXTENSION_RULES:
         raise serializers.ValidationError(

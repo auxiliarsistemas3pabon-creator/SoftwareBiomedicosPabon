@@ -1,15 +1,13 @@
-from typing import Any,cast
+from typing import Any, cast
 
 from django.conf import settings
-
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
-from .cookies import _delete_auth_cookies,_set_auth_cookies
-
 from ..authentication.csrf_authentication import enforce_csrf
+from .cookies import _delete_auth_cookies, _set_auth_cookies
 
 
 class CookieTokenRefreshView(APIView):

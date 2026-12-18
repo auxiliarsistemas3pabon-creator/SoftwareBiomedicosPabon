@@ -18,7 +18,6 @@ from ..serializers import (
     EquipmentWorkOrderSerializer,
 )
 
-
 _FIELD_ROLES = (UserRole.TECNICO,UserRole.INGENIERO)
 
 

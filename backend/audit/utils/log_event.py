@@ -5,6 +5,7 @@ from typing import Any
 from ..models import AuditLog
 from .client_ip import client_ip
 
+
 def log_audit_event(
     actor,
     action:str,

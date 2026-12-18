@@ -1,9 +1,9 @@
 from django.conf import settings
-
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .csrf_authentication import enforce_csrf
 from .methods import SAFE_METHODS
+
 
 class CookieJWTAuthentication(JWTAuthentication):
     """JWT vía header `Authorization: Bearer <token>` (comportamiento
@@ -32,5 +32,5 @@ class CookieJWTAuthentication(JWTAuthentication):
 
         return self.get_user(validated_token), validated_token
 
-        
+
 

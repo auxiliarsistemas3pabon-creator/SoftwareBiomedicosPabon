@@ -1,12 +1,11 @@
- 
+
 from users.rules.roles import UserRole
 
 from .actions import (
-    CREATE,
-    VIEW,
-    EDIT,
-    DELETE,
     _ALL,
+    CREATE,
+    EDIT,
+    VIEW,
 )
 
 # Matriz rol × recurso × acciones permitidas.

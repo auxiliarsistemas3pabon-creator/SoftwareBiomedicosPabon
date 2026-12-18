@@ -1,6 +1,6 @@
 from django_filters import rest_framework as filters
 
-from ..models import User, UserRole, UserRole
+from ..models import User, UserRole
 
 
 class UserFilter(filters.FilterSet):

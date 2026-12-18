@@ -9,7 +9,6 @@ from equipment.models import EquipmentWorkOrder
 
 from ..models import MaintenanceKind, MaintenanceRecord
 
-
 # MaintenanceRecord.kind -> EquipmentWorkOrder.service_type
 _WO_SERVICE_TYPE = {
     MaintenanceKind.PREVENTIVE: "PREVENTIVE",

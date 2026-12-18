@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .user import User
 
+
 class TrustedDevice(models.Model):
     """Navegador/dispositivo registrado tras superar el MFA. Solo se guarda el
     hash del token; el token en claro vive en una cookie httpOnly del navegador."""
@@ -25,6 +26,6 @@ class TrustedDevice(models.Model):
         verbose_name_plural = _("Dispositivos registrados")
         ordering = ["-last_used_at"]
 
-    
+
     def __str__(self):
         return f"{self.user_id} - {self.user_agent[:40]}"

@@ -20,6 +20,6 @@ def compute_mtbf(equipment: Equipment) -> Decimal | None:
     return average_hours(
         [
             Decimal((current - previous).total_seconds())
-            for previous, current in zip(reported_dates, reported_dates[1:])
+            for previous, current in zip(reported_dates, reported_dates[1:], strict=False)
         ]
     )

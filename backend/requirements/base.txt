@@ -1,6 +1,6 @@
 # --- Core ---
-Django==5.2.17
-djangorestframework==3.18.0
+Django==5.2.20
+djangorestframework==3.18.2
 django-environ==0.14.0
 django-cors-headers==4.9.0
 django-filter==26.1
@@ -38,7 +38,7 @@ channels-redis==4.2.1
 
 # --- Server ---
 gunicorn==26.2.0
-daphne==4.1.2
+daphne==4.2.2
 
 # --- Excel (clean_users lee .xlsx) ---
 openpyxl==3.1.5

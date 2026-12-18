@@ -20,6 +20,6 @@ flower==2.1.0
 
 # --- Seguridad y rendimiento ---
 bandit==1.9.4
-pip-audit==32.0.1
+pip-audit==2.10.1
 pytest-benchmark==7.1.0
 locust==2.48.0

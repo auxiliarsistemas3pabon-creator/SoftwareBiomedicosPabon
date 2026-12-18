@@ -36,14 +36,14 @@ def assignable_roles(actor) -> list[str]:
     if is_superadmin(actor):
         return list(UserRole.values)
     if is_admin_or_superadmin(actor):
-        return [r for r in UserRole.values if r != UserRole.SUPERADMIN] 
+        return [r for r in UserRole.values if r != UserRole.SUPERADMIN]
     return []
 
 def visible_users(actor,qs:QuerySet[User]) -> QuerySet[User]:
     """El admin no ve a los superadmins."""
     if is_superadmin(actor):
-        return qs 
+        return qs
     return qs.exclude(role=UserRole.SUPERADMIN)
 
 
-        
+

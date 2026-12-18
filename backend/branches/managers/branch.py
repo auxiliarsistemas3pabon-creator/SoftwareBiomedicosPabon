@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class BranchQuerySet(models.QuerySet):
     def active(self) -> "BranchQuerySet":
         return self.filter(is_active=True)

@@ -1,17 +1,14 @@
-import logging 
-
-from typing import TYPE_CHECKING,Any,cast
+import logging
+from typing import TYPE_CHECKING, Any, cast
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.middleware.csrf import get_token
-
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-
-from .cookies import _cookie_kwargs,_set_auth_cookies
+from .cookies import _cookie_kwargs, _set_auth_cookies
 
 if TYPE_CHECKING:
     from users.models.user import User as UserModel
@@ -44,8 +41,8 @@ class ThrottledTokenObtainPairView(TokenObtainPairView):
         identifier = cast(Any, request.data).get(field) if hasattr(request.data,"get") else None
         if not isinstance(identifier,str) or not identifier.strip() or not (
             User.objects.filter(**{f"{field}__iexact":identifier.strip()}).exists()
-        ): 
-            ip = request.META.get("REMOTE_ADDR","?") 
+        ):
+            ip = request.META.get("REMOTE_ADDR","?")
             security_logger.warning(
                 "Permiso no autorizado: intento de acceso de usuario no registrado (ip=%s)",ip
             )

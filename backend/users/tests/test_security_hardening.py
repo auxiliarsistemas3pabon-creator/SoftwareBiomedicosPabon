@@ -37,8 +37,8 @@ PROTECTED_LISTS = [
     "equipment:equipment-work-order-list",
     "equipment:equipment-attachment-list",
     "equipment:equipment-certificate-list",
-    "maintenance:maintenancerecord-list",
-    "scheduling:maintenanceschedule-list",
+    "maintenance:record-list",
+    "scheduling:maintenance-list",
     "failures:failure-list",
     "dashboard:summary",
 ]
@@ -54,8 +54,8 @@ def _clear_cache():
 def _resolve(name):
     try:
         return reverse(name)
-    except Exception:  # nombre distinto en el proyecto: se omite
-        pytest.skip(f"ruta {name} no existe")
+    except Exception as exc:  # un nombre de ruta inexistente debe fallar, no omitirse
+        pytest.fail(f"ruta {name} no existe: {exc}")
 
 
 class TestAnonymousAccess:

@@ -1,5 +1,5 @@
-from .brand import BrandQuerySet, BrandManager
-from .equipment_model import EquipmentModelQuerySet, EquipmentModelManager
+from .brand import BrandManager, BrandQuerySet
+from .equipment_model import EquipmentModelManager, EquipmentModelQuerySet
 
 __all__ = [
     "BrandQuerySet",

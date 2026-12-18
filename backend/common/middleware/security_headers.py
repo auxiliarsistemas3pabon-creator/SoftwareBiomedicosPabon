@@ -2,6 +2,7 @@
 
 from .permissions_policy import PERMISSIONS_POLICY
 
+
 class SecurityHeadersMiddleware:
     """Añade Permissions-Policy, Referrer-Policy y evita que las respuestas de la
     API (datos autenticados) queden en caché del navegador o de proxies."""

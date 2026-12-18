@@ -1,4 +1,3 @@
-from ipaddress import ip_address
 from typing import TYPE_CHECKING
 
 from django.conf import settings
@@ -7,11 +6,12 @@ from django.utils.translation import gettext_lazy as _
 
 from .audit_action import AuditAction
 
+
 class AuditLog(models.Model):
     if TYPE_CHECKING:
         actor_id: int | None
 
-        def get_action_display(self) -> str: ... 
+        def get_action_display(self) -> str: ...
 
     """Rastro de acciones sensibles (borrados, cambios de rol, etc.) sobre
     recursos de la API, para trazabilidad y cumplimiento."""

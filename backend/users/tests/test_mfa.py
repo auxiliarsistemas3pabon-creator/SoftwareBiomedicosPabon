@@ -1,6 +1,5 @@
 """MFA obligatorio (TOTP) y dispositivos registrados."""
 import pytest
-from django.conf import settings
 from django.core.cache import cache
 from django.urls import reverse
 

@@ -5,8 +5,13 @@ from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 from rest_framework_simplejwt.exceptions import TokenError
 
-from common.views import CookieTokenLogoutView, CookieTokenRefreshView, HealthView
-from common.views import health, token_logout, token_refresh
+from common.views import (
+    CookieTokenLogoutView,
+    CookieTokenRefreshView,
+    HealthView,
+    token_logout,
+    token_refresh,
+)
 from common.views.cookies import _cookie_kwargs, _delete_auth_cookies, _set_auth_cookies
 
 factory = APIRequestFactory()

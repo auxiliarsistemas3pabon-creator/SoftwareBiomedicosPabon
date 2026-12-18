@@ -1,6 +1,6 @@
 """Alcance por área para el rol operativo (`tecnico`)."""
-from users.models.user import User
 from users.rules.roles import UserRole
+
 
 def operativo_area(user) -> str | None:
     """Área del operativo, o None si no es ese rol.

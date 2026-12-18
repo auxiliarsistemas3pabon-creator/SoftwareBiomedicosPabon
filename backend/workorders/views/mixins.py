@@ -7,7 +7,6 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from equipment.models import WorkOrderStatus
 from users.models import UserRole
 
-
 _FIELD_ROLES = (UserRole.TECNICO,UserRole.INGENIERO)
 
 

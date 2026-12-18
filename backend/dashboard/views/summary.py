@@ -11,7 +11,12 @@ from users.models import UserRole
 from .distributions import _equipment_distribution, _failures_distribution, _maintenance_time_series
 from .kpis import _equipment_kpis, _failures_kpis, _maintenance_kpis, _scheduling_kpis
 from .reports import _my_schedules, _overdue_schedules, _weekly_reports, _worst_mtbf
-from .role_dashboards import _area_ops_dashboard, _engineer_tasks_dashboard, _maintenance_cost_series, _schedule_series
+from .role_dashboards import (
+    _area_ops_dashboard,
+    _engineer_tasks_dashboard,
+    _maintenance_cost_series,
+    _schedule_series,
+)
 from .scope import _assignment_scope
 
 

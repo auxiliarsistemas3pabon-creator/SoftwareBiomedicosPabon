@@ -1,4 +1,4 @@
-from .maintenance_schedule import MaintenanceScheduleQuerySet, MaintenanceScheduleManager
+from .maintenance_schedule import MaintenanceScheduleManager, MaintenanceScheduleQuerySet
 
 __all__ = [
     "MaintenanceScheduleQuerySet",

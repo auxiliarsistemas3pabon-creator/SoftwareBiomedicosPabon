@@ -9,7 +9,6 @@ from common.typing_meta import ModelSerializerMeta
 
 from ..models import EquipmentWorkOrder
 
-
 _WORK_ORDER_FIELDS = (
     "id",
     "equipment",

@@ -11,7 +11,6 @@ from failures.models import FailureRecord, FailureSeverity
 from maintenance.models import MaintenanceKind, MaintenanceRecord
 from scheduling.models import MaintenanceSchedule
 
-
 _MAINTENANCE_KINDS = [
     MaintenanceKind.PREVENTIVE,
     MaintenanceKind.CORRECTIVE,

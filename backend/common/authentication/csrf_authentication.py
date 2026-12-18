@@ -1,9 +1,7 @@
-from django.http import HttpResponse, HttpRequest
+from django.http import HttpRequest, HttpResponse
 from rest_framework import exceptions
 from rest_framework.authentication import CSRFCheck
 
-
-from .methods import SAFE_METHODS
 
 def enforce_csrf(request) -> None:
     """Corre la misma validación CSRF que usa `SessionAuthentication` de DRF.
