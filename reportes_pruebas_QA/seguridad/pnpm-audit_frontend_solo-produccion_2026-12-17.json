@@ -1,0 +1,149 @@
+{
+  "advisories": {
+    "1242604": {
+      "findings": [
+        {
+          "version": "1.16.0",
+          "paths": [
+            ".>axios>follow-redirects"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1242604,
+      "title": "follow-redirects array-form headers bypass cross-origin credential stripping",
+      "module_name": "follow-redirects",
+      "vulnerable_versions": ">=1.16.0 <1.16.1",
+      "patched_versions": ">=1.16.1",
+      "severity": "high",
+      "cwe": "CWE-200, CWE-212",
+      "github_advisory_id": "GHSA-q3jh-wrc6-jgq8",
+      "url": "https://github.com/advisories/GHSA-q3jh-wrc6-jgq8"
+    },
+    "1242605": {
+      "findings": [
+        {
+          "version": "1.16.0",
+          "paths": [
+            ".>axios>follow-redirects"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1242605,
+      "title": "follow-redirects sensitiveHeaders regex escaping can expose credential headers",
+      "module_name": "follow-redirects",
+      "vulnerable_versions": ">=1.16.0 <1.16.1",
+      "patched_versions": ">=1.16.1",
+      "severity": "high",
+      "cwe": "CWE-185, CWE-200",
+      "github_advisory_id": "GHSA-8r9p-f939-6h3c",
+      "url": "https://github.com/advisories/GHSA-8r9p-f939-6h3c"
+    },
+    "1244003": {
+      "findings": [
+        {
+          "version": "1.16.0",
+          "paths": [
+            ".>axios>follow-redirects"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1244003,
+      "title": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded and custom credentials can follow redirects",
+      "module_name": "follow-redirects",
+      "vulnerable_versions": ">=1.16.0 <=1.16.1",
+      "patched_versions": ">=1.16.2",
+      "severity": "high",
+      "cwe": "CWE-201",
+      "github_advisory_id": "GHSA-mrwp-f3q8-3g9p",
+      "url": "https://github.com/advisories/GHSA-mrwp-f3q8-3g9p"
+    },
+    "1250826": {
+      "findings": [
+        {
+          "version": "7.18.3",
+          "paths": [
+            ".>react-router-dom>react-router"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1250826,
+      "title": "React Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering",
+      "module_name": "react-router",
+      "vulnerable_versions": ">=7.0.0 <7.18.5",
+      "patched_versions": ">=7.18.5",
+      "severity": "high",
+      "cwe": "CWE-400, CWE-407",
+      "github_advisory_id": "GHSA-2rq8-3rm6-2w8f",
+      "url": "https://github.com/advisories/GHSA-2rq8-3rm6-2w8f"
+    },
+    "1250828": {
+      "findings": [
+        {
+          "version": "7.18.3",
+          "paths": [
+            ".>react-router-dom>react-router"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1250828,
+      "title": "React Router: Prototype Pollution via Vendored turbo-stream Deserializer",
+      "module_name": "react-router",
+      "vulnerable_versions": ">=7.0.0 <7.18.5",
+      "patched_versions": ">=7.18.5",
+      "severity": "high",
+      "cwe": "CWE-1321",
+      "github_advisory_id": "GHSA-qhgm-jj2j-75wj",
+      "url": "https://github.com/advisories/GHSA-qhgm-jj2j-75wj"
+    },
+    "1250829": {
+      "findings": [
+        {
+          "version": "7.18.3",
+          "paths": [
+            ".>react-router-dom>react-router"
+          ],
+          "dev": false,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1250829,
+      "title": "React Router: Cross-site Scripting due to escapeHtml use in meta refresh HTML attributes",
+      "module_name": "react-router",
+      "vulnerable_versions": ">=7.11.0 <7.18.4",
+      "patched_versions": ">=7.18.4",
+      "severity": "moderate",
+      "cwe": "CWE-79",
+      "github_advisory_id": "GHSA-mjj8-rxh9-q8f5",
+      "url": "https://github.com/advisories/GHSA-mjj8-rxh9-q8f5"
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 5,
+      "critical": 0
+    },
+    "dependencies": 76,
+    "devDependencies": 0,
+    "optionalDependencies": 3,
+    "totalDependencies": 79
+  }
+}

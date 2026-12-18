@@ -1,0 +1,342 @@
+==============================================================================================================
+REPORTE DE PRUEBAS DE ACCESIBILIDAD, SEGURIDAD, LATENCIA Y RENDIMIENTO - SOFTWARE BIOMEDICOS
+==============================================================================================================
+Fecha de ejecucion : 2026-11-13 (ronda 1)  |  2026-12-17 (ronda 2: actualizacion; ver secciones 10 a 14)
+Alcance            : frontend (React/Vite) medido con Lighthouse; backend (Django/DRF) medido con pruebas de latencia,
+                     consultas SQL, escala (20.000 equipos) y carga HTTP concurrente.
+Carpeta de entregables: reportes_pruebas_QA/  (este .txt, lighthouse/*.html|json, scripts/, seguridad/*.json|txt)
+
+1. RESUMEN EJECUTIVO
+--------------------------------------------------------------------------------------------------------------
+  Lighthouse movil     : Rendimiento 53 -> 94 | Accesibilidad 96 -> 100 | SEO 83 -> 100 | LCP 13.1 s -> 2.6 s
+  Lighthouse escritorio: Rendimiento 87 -> 100 | Accesibilidad 96 -> 100 | SEO 83 -> 100 | LCP 2.3 s -> 0.6 s
+  Peso de la pagina de login: 2.072 KiB -> 326 KiB (movil).   JS inicial: 997 kB (290 kB gzip) -> 34 kB (12 kB gzip).
+  Backend: dashboard 22 -> 10 consultas (-37 % de latencia mediana); Agendamientos 22 -> 2 consultas (88 -> 37 ms): se corrigio un N+1.
+  Escala (20.000 equipos): todas las listas responden < 100 ms; no se justifican indices nuevos (ver seccion 5).
+  Carga HTTP: el limite de peticiones (throttle) protege bajo presion; el login se limita a 20 intentos/min por IP (429).
+  Pruebas automaticas tras los cambios: frontend 382/382; backend 679 OK + 7 fallos AJENOS al rendimiento (falta el archivo
+  clean_users.py, ver hallazgo F-01).
+
+  ALCANCE / LIMITES HONESTOS:
+   * Lighthouse se ejecuto sobre la pantalla de LOGIN (unica publica). Las pantallas internas (dashboard, equipos, etc.) exigen
+     sesion + MFA y NO fueron auditadas con Lighthouse; su accesibilidad queda pendiente (ver seccion 8).
+   * Lighthouse uso la compilacion de produccion servida con 'vite preview' en local; la latencia de red real sera distinta.
+   * Las pruebas de latencia del backend usan el servidor de desarrollo (runserver) y Postgres/Docker en una maquina con poca RAM:
+     sirven para comparar antes/despues, NO como cifras de capacidad de produccion (gunicorn + nginx rendiran mas).
+
+1.1 ACTUALIZACION 2026-12-17 (ronda 2) - resumen
+--------------------------------------------------------------------------------------------------------------
+  Accesibilidad : axe-core sobre 9 componentes y 5 paginas publicas: 12 pruebas OK. 1 defecto real (A-05): los dialogos Modal y
+                  ConfirmDialog no tienen nombre accesible. jsx-a11y: 16 avisos (14 etiquetas sin control asociado, 1 autofocus, 1 clic sin teclado).
+  Seguridad     : backend: bandit 0 hallazgos ALTOS y solo 1 real de severidad baja (3 try/except/pass); 'check --deploy' con settings de produccion: 0 avisos de
+                  seguridad. DEPENDENCIAS: pip-audit 64 vulnerabilidades en 4 paquetes (Django 5.2.17, DRF 3.18.0, Pillow 12.3.0, Daphne 4.1.2).
+                  frontend: pnpm audit 63 avisos (2 criticos, 30 altos), de ellos 6 en dependencias de PRODUCCION (react-router, follow-redirects).
+  Lighthouse    : login movil Rend. 91 / Acc. 100 / BP 96 / SEO 100 (LCP 2.8 s); escritorio 100 / 100 / 96 / 100 (LCP 0.6 s). Sin regresion material.
+  Pruebas       : (estado inicial de la ronda 2) frontend 395 OK + 2 'fallo esperado' (A-05); ver seccion 16 para el estado FINAL tras las correcciones.
+  ALCANCE: las pantallas internas (con sesion + MFA) siguen SIN auditoria Lighthouse/axe con datos reales; no se hicieron pruebas de penetracion
+           dinamicas (ZAP/Burp) ni revision manual con lector de pantalla. Todo se ejecuto en LOCAL (Docker + vite preview).
+
+2. ENTORNO Y METODO
+--------------------------------------------------------------------------------------------------------------
+  Lighthouse 12.8.2 (npx), Chrome headless (Windows), compilacion de produccion de Vite 7 servida con vite preview (127.0.0.1:4173).
+  Perfil MOVIL: emulacion de movil con throttling simulado por defecto de Lighthouse. Perfil ESCRITORIO: --preset=desktop.
+  Backend: pytest-django sobre Postgres 16 desechable (qa_pg); latencia = mediana (p50) y percentil 95 de 15-25 peticiones tras calentamiento;
+  consultas SQL contadas con CaptureQueriesContext. Comparacion A/B del dashboard: version original vs nueva en la MISMA corrida.
+  Escala: 20.000 equipos creados con bulk_create; indices de prueba creados en la misma BD para comparar antes/despues.
+  Carga HTTP: cliente concurrente en Python contra el contenedor 'web' (http://127.0.0.1:8010), concurrencia 1/10/25.
+
+3. ACCESIBILIDAD + RENDIMIENTO FRONTEND (Lighthouse, pantalla de login)
+==============================================================================================================
+3.1 MOVIL
+  Metrica                          ANTES     DESPUES       FINAL
+  Rendimiento (0-100)                 53          90          94
+  Accesibilidad (0-100)               96         100         100
+  Buenas practicas (0-100)            93          96          96
+  SEO (0-100)                         83         100         100
+  First Contentful Paint           3.2 s       2.5 s       2.4 s
+  Largest Contentful Paint        13.1 s       2.6 s       2.6 s
+  Total Blocking Time             640 ms      180 ms       20 ms
+  Cumulative Layout Shift          0.005           0           0
+  Speed Index                      3.4 s       2.5 s       2.4 s
+  Time to Interactive             13.1 s       2.8 s       2.6 s
+  Peso total                   2,072 KiB     546 KiB     326 KiB
+
+3.2 ESCRITORIO
+  Metrica                          ANTES     DESPUES       FINAL
+  Rendimiento (0-100)                 87          97         100
+  Accesibilidad (0-100)               96         100         100
+  Buenas practicas (0-100)            96          96          96
+  SEO (0-100)                         83         100         100
+  First Contentful Paint           0.9 s       1.0 s       0.6 s
+  Largest Contentful Paint         2.3 s       1.1 s       0.6 s
+  Total Blocking Time               0 ms        0 ms        0 ms
+  Cumulative Layout Shift          0.001           0           0
+  Speed Index                      0.9 s       1.0 s       0.6 s
+  Time to Interactive              2.3 s       1.1 s       0.6 s
+  Peso total                   2,072 KiB     623 KiB     403 KiB
+
+  ANTES = compilacion original | DESPUES = carga diferida + imagenes WebP + login responsive | FINAL = ademas logos WebP y paneles de graficos diferidos.
+  Informes completos navegables: reportes_pruebas_QA/lighthouse/{antes,despues,final}_login_{movil,escritorio}.report.html
+
+3.3 Accesibilidad - defectos encontrados y corregidos
+--------------------------------------------------------------------------------------------------------------
+  A-01 [target-size] El boton 'mostrar/ocultar contrasena' (Input.tsx) era demasiado pequeno para tocarlo (< 24x24 px).
+       Correccion: area tactil minima de 32 px. Resultado: Accesibilidad 96 -> 100.
+  A-02 [legibilidad] 51,8 % del texto era legible en movil: el panel lateral usaba fuentes de 8-11 px. Correccion: minimo 12 px (text-xs).
+  A-03 [responsive] El login se partia 50/50 tambien en movil (grid-cols-2 fijo, columnas de ~200 px). Correccion: una columna en pantallas
+       pequenas; el panel decorativo solo aparece en >= lg.
+  A-04 [SEO/a11y] Faltaban meta description, titulo descriptivo ('equipos-biomedicos'), theme-color y robots.txt valido (el SPA devolvia
+       index.html para /robots.txt: '20 errores'). Correccion en index.html y public/robots.txt. SEO 83 -> 100.
+  Auditorias automaticas de Lighthouse sin fallos tras las correcciones (contraste, nombres accesibles de botones y campos, etiquetas de
+  formulario, idioma lang=es, texto alternativo de imagenes). NO se hicieron revisiones MANUALES (orden de foco con teclado, lector de
+  pantalla, zoom al 200 %): Lighthouse cubre solo una parte de los criterios WCAG, asi que 100/100 no equivale a cumplimiento total.
+
+3.4 Rendimiento frontend - causas y soluciones
+--------------------------------------------------------------------------------------------------------------
+  R-01 Un unico JS de 997 kB (290 kB gzip) para toda la app; ninguna ruta usaba carga diferida.
+       Solucion: React.lazy + Suspense por ruta (App.tsx) y manualChunks (vite.config.ts): vendor-react, vendor-http, vendor-qr, vendor-charts.
+       Resultado: JS inicial 34 kB (12 kB gzip), -97 %.
+  R-02 Imagenes sin optimizar: paboncitobiomedico.png 1.419 KB y logo-clinica.png 188 KB (4768x2901 px mostrada a 32 px).
+       Solucion: WebP redimensionado (26 KB y 14 KB); logo-centro-pabon 67 -> 21 KB; lazy-load y width/height (CLS 0). Los PNG originales se conservan.
+  R-03 Dashboard: 440 kB por incluir Recharts. Solucion: paneles con graficos diferidos (AdminOverview/AreaOps/EngineerTasks) y Recharts en su
+       propio archivo cacheable. DashboardPage 440 -> 11,8 kB; los graficos (408 kB / 118 kB gzip) se descargan solo al entrar al panel.
+  R-04 LCP movil 13,1 s -> 2,6 s; TBT 640 -> 20 ms (movil).
+  Pendiente: 'Reduce unused JavaScript' (~126 KiB) y la fuente Inter de Google Fonts (CSS bloqueante); alojarla localmente mejoraria el FCP movil.
+
+  Tamano de los archivos (kB, minificado / gzip):
+    ANTES : index.js 997,42 / 289,61                                          (1 solo archivo JS)
+    DESPUES: index 33,83/12,00 | vendor-react 232,64/74,67 | vendor-http 51,44/19,49 | vendor-qr 16,44/6,15 | vendor-charts 407,61/118,48 |
+             DashboardPage 11,78/4,28 | EquiposPage ~52/12,6 | OrdenesTrabajoPage ~29/8,6 | AgendamientosPage ~24/6,8 | resto < 16 kB
+
+4. LATENCIA Y CONSULTAS DEL BACKEND (200 equipos, misma maquina)
+==============================================================================================================
+4.1 Estado FINAL por endpoint (autenticado como administrador, 15 peticiones)
+  Endpoint                 p50 ms   p95 ms   max ms  consultas SQL    bytes
+  Dashboard resumen          41.6     61.5    125.0             10     1463
+  Equipos (lista)            23.9     43.3     68.4              2    28071
+  Equipos (busqueda)         24.0     31.5     34.0              2    28082
+  Equipos (orden)            18.9     19.8     19.9              2    27834
+  Equipos (nombres)           4.3      6.9      7.7              1     2691
+  Ordenes de trabajo          6.2      7.0     10.5              1       52
+  Sedes                       6.5      6.9      9.9              2     1314
+  Marcas                      9.0     11.4     12.2              2     2946
+  Modelos                    11.0     14.4     15.9              2     4914
+  Usuarios                   10.2     11.9     12.9              2     5293
+  Fallas                     11.0     12.7     13.0              2     8354
+  Mantenimientos             17.7     19.1     25.7              2    11580
+  Agendamientos              36.8     45.6     48.7              2    14693
+  Perfil /me                  2.6      4.3      4.9              0      251
+
+4.2 Optimizaciones y comparacion ANTES/DESPUES (misma corrida o misma carga de maquina)
+--------------------------------------------------------------------------------------------------------------
+  B-01 Dashboard (/dashboard/summary/): consultas 22 -> 10; p50 62.9 -> 39.9 ms; p95 77.1 -> 46.6 ms.
+       Causa: conteos repetidos (8 consultas por severidad/estado de fallas, 4 por estado de equipos, 2+2 en KPIs).
+       Solucion: una consulta agrupada por cada bloque (Count con filter). Respuesta JSON identica (20 pruebas del dashboard OK).
+  B-02 Agendamientos (/scheduling/maintenances/): consultas 22 -> 2; p50 64.4 -> 36.8 ms; p95 75.9 -> 45.6 ms.
+       Causa: N+1 (el serializador leia equipo, sede, ingeniero, tecnico, solicitante, registro y orden fila por fila).
+       Solucion: select_related en MaintenanceScheduleViewSet. Detectado por la prueba, no por revision de codigo.
+  Sin N+1 en: equipos, ordenes de trabajo, sedes, marcas, modelos, usuarios, fallas, mantenimientos (todos 1-2 consultas).
+  Nota: la primera medicion global (bench_antes) se hizo con la maquina saturada y es solo informativa; las comparaciones validas son las de arriba.
+
+5. PRUEBA DE ESCALA (20.000 equipos) E INDICES
+==============================================================================================================
+  Caso                                 p50 sin indices   p50 con indices
+  lista (orden por nombre)                     43.5 ms           49.9 ms
+  busqueda 'equipo 19'                         74.2 ms           70.0 ms
+  busqueda por serie 'EQ-1999'                 29.3 ms           26.1 ms
+  orden -created_at                            75.0 ms           49.3 ms
+  filtro status=ACTIVE                         63.9 ms           66.2 ms
+  pagina 500                                   70.3 ms           73.4 ms
+  Indices de prueba: name (btree), created_at (btree), trigram GIN en name y asset_tag.
+  CONCLUSION: con 20.000 registros todo responde < 100 ms sin indices; solo el orden por created_at mejora (75 -> 49 ms). NO se anadieron
+  indices ni la extension pg_trgm (costo de escritura y mantenimiento sin beneficio medible). Reevaluar si el inventario supera ~200.000 equipos.
+
+6. CARGA HTTP CONCURRENTE (servidor real, endpoints sin sesion)
+==============================================================================================================
+  Endpoint                                   conc peticiones     p50     p95     rps  codigos HTTP
+  GET /api/v1/health/ (BD + Redis)              1         40    20.5    38.4    41.3  {'200': 40}
+  GET /api/v1/health/ (BD + Redis)             10        200   114.1   189.8    85.4  {'200': 158, '429': 42}
+  GET /api/v1/health/ (BD + Redis)             25        300   136.4   255.4   158.6  {'429': 300}
+  GET /api/v1/users/me/ sin sesion (401)        1         40     8.3    13.3   111.2  {'401': 40}
+  GET /api/v1/users/me/ sin sesion (401)       10        200    59.3   147.8   147.7  {'401': 200}
+  GET /api/v1/users/me/ sin sesion (401)       25        300   133.4   240.1   163.8  {'401': 300}
+  POST login usuario inexistente (401)          1         40    16.9    57.0    60.8  {'401': 20, '429': 20}
+  POST login usuario inexistente (401)         10        200    60.2   154.7   148.8  {'429': 200}
+  POST login usuario inexistente (401)         25        300   158.6   246.4   147.2  {'429': 300}
+  Lectura:
+   * Sin concurrencia: /health/ 20 ms (BD+Redis), /users/me/ sin sesion 8 ms, login 17 ms.
+   * El limitador de peticiones actua bajo presion: /health/ (anonimo, 200/min) empieza a responder 429 al superar el cupo; el LOGIN responde
+     401 las primeras 20 veces y 429 despues (limite 20/min por IP) => proteccion contra fuerza bruta VERIFICADA con carga real.
+   * Cuando el limitador se activa, las filas siguientes miden la ruta 429 (rapida), no el endpoint: no usarlas como capacidad.
+   * La latencia crece con la concurrencia (cola del servidor de desarrollo de un solo proceso); en produccion usar gunicorn con varios workers.
+
+7. HALLAZGOS
+==============================================================================================================
+  F-01 [Alta]  Falta el archivo backend/users/management/commands/clean_users.py (esta en .gitignore, linea 37 de backend/.gitignore, por lo que
+               git nunca lo guardo). 7 pruebas de users/tests/test_clean_users.py fallan con 'Unknown command: clean_users'. No fue modificado por
+               estas optimizaciones. Accion: restaurar el archivo desde una copia o decidir si se elimina junto con sus pruebas.
+  F-02 [Info]  La consola del navegador registra un 401 en /users/me/ en la pantalla de login (la app pregunta si hay sesion). Es esperado y es lo
+               unico que resta puntos en 'Buenas practicas' (96).
+  F-03 [Info]  La prueba FallasPage > pagina era sensible a la carga: se subio el margen de las esperas asincronas (4 s -> 10 s). Estable: 382/382.
+  F-04 [Media] El servidor de desarrollo (runserver) es de un solo proceso; las cifras de concurrencia no representan produccion.
+
+8. RECOMENDACIONES / PENDIENTES
+--------------------------------------------------------------------------------------------------------------
+  1. Auditar con Lighthouse las pantallas internas (requieren sesion y MFA): usar un usuario de pruebas con sesion pre-cargada o
+     'lighthouse --extra-headers' con cookie; priorizar Dashboard, Equipos, Ordenes de trabajo.
+  2. Alojar la fuente Inter localmente (o font-display + preload) para quitar CSS bloqueante y bajar el FCP movil.
+  3. Reducir JS no usado (~126 KiB): revisar lucide-react (importar solo iconos usados) y recharts (cargar solo los graficos usados).
+  4. Anadir un presupuesto de rendimiento a CI (p. ej. lighthouse-ci con minimo 90 en rendimiento y 100 en accesibilidad) y un limite de
+     tamano de bundle.
+  5. Anadir una prueba automatica que falle si un listado supera N consultas SQL (assertNumQueries) para prevenir nuevos N+1.
+  6. Habilitar compresion gzip/brotli y cache de assets con hash (Cache-Control immutable) en nginx de produccion.
+
+9. ARCHIVOS CAMBIADOS EN ESTA RONDA
+--------------------------------------------------------------------------------------------------------------
+  frontend: src/App.tsx (rutas diferidas), src/pages/admin/dashboard/DashboardPage.tsx (paneles diferidos), src/pages/LoginPage.tsx,
+            src/components/ui/Input.tsx, src/components/layout/{Header,Footer}.tsx, src/pages/HomePage.tsx, index.html, vite.config.ts,
+            public/robots.txt, public/images/*.webp, public/icons/*.webp, src/test/setup.ts, failures.test.tsx
+  backend : dashboard/views.py (consultas agrupadas), scheduling/views.py (select_related)
+  Pruebas tras los cambios: frontend 382 OK / 0 fallos; backend 679 OK / 4 omitidas / 7 fallos de clean_users (F-01).
+
+10. RONDA 2 (2026-12-17) - ACCESIBILIDAD
+==============================================================================================================
+10.1 Metodo
+  * vitest-axe 0.1.0 + axe-core (src/test/a11y.test.tsx): 9 componentes de UI (Button, Input, Select, Tabs, Badge/Card, Combobox, ThemeToggle,
+    Modal, ConfirmDialog) y 5 paginas publicas (Inicio, Login, Registro, Recuperar contrasena, 404).
+    LIMITE: jsdom no calcula layout; la regla 'color-contrast' se desactiva (se cubre con Lighthouse sobre el build).
+  * eslint-plugin-jsx-a11y sobre src/ (config: frontend/eslint.audit.config.js; copia de referencia en scripts/).
+10.2 Resultado axe: 12 OK, 1 defecto
+  A-05 [aria-dialog-name] El <div role="dialog" aria-modal> de Modal.tsx no tiene aria-labelledby ni aria-label. Afecta a TODOS
+       los formularios en modal y a ConfirmDialog (que lo reutiliza). Un lector de pantalla anuncia "dialogo" sin titulo.
+       Estado: CORREGIDO el 2026-12-17 (seccion 16): useId() para el titulo y aria-labelledby en el role="dialog"; las 2 pruebas ya son 'it' normales.
+10.3 Resultado jsx-a11y (16 avisos; requieren revision manual, algunos pueden ser falsos positivos)
+  A-06 label-has-associated-control (14): etiquetas <label> sin vincular a su control con htmlFor/id o anidamiento. Archivos:
+       ModelFormModal:30; EquipmentClassificationSection:65,91,112,135; EquipmentLocationSection:26; CompleteMaintenanceModal:60;
+       WorkOrderFormModal:106; FailureFormModal:60; ResolveFailureModal:26; MaintenanceFormModal:145,155,170; SchedulingFormModal:152.
+       Si el control es un componente propio que ya enlaza su etiqueta (Select/Combobox) es falso positivo; si es un <select>/<input> crudo, el
+       campo queda sin nombre accesible para lector de pantalla y sin foco al pulsar la etiqueta.
+  A-07 click-events-have-key-events (1): TechnicianSelect.tsx:144, un elemento con onClick sin manejador de teclado.
+  A-08 no-autofocus (1): Combobox.tsx:123 (prop autoFocus). Aceptable si solo se usa al abrir un buscador a peticion del usuario.
+10.4 Lighthouse (build de produccion local, pantalla de login) - comparacion con la ronda 1 (FINAL)
+  Metrica                    Movil R1   Movil R2   Escrit. R1  Escrit. R2
+  Rendimiento                    94         91        100         100
+  Accesibilidad                 100        100        100         100
+  Buenas practicas               96         96         96          96
+  SEO                           100        100        100         100
+  FCP                          2.4 s      2.7 s      0.6 s       0.6 s
+  LCP                          2.6 s      2.8 s      0.6 s       0.6 s
+  TBT                          20 ms      40 ms       0 ms        0 ms
+  CLS                              0          0          0           0
+  Peso total                 326 KiB    325 KiB    403 KiB     402 KiB
+  La diferencia movil (94 -> 91, LCP +0.2 s) esta dentro de la variacion normal de Lighthouse en la misma maquina (throttling simulado);
+  el peso y el JS no cambiaron. Pendiente igual que en R1: CSS bloqueante de la fuente Inter (ahorro ~450 ms movil / 150 ms escritorio),
+  JS no usado (~124 KiB) e imagen sobredimensionada en escritorio (~57 KiB).
+  Informes: lighthouse/ronda2_2026-12-17_login_{movil,escritorio}.report.html|json
+
+11. RONDA 2 - RENDIMIENTO DEL BUILD (frontend)
+==============================================================================================================
+  56 archivos JS: 1007 kB total / 321 kB gzip. JS INICIAL (index): 33,1 kB / 11,8 kB gzip (igual que en R1: no hubo regresion).
+  Mayores:  vendor-charts 398,1 / 115,7 gzip (solo se descarga al entrar a un panel con graficos) | vendor-react 227,2 / 72,9 |
+            EquiposPage 52,2 / 12,9 | vendor-http 50,2 / 19,0 | OrdenesTrabajoPage 28,6 / 8,4 | AgendamientosPage 23,6 / 6,7.
+  El build compila sin errores ('vite build' en 14,8 s) tras quitar el test huerfano de Form (ver seccion 14).
+
+12. RONDA 2 - SEGURIDAD
+==============================================================================================================
+12.1 Codigo del backend (bandit 1.x, 18.481 lineas, excluye migraciones y tests de primer nivel)
+  Severidad ALTA: 0 | MEDIA: 1 | BAJA: 1.633. De las BAJAS, 1.572 son 'assert' en tests (B101) y ~55 son contrasenas de prueba en tests (B105/B106).
+  Hallazgos en codigo de la aplicacion (todos revisados a mano):
+   - B104 config/urls/__init__.py:18  '0.0.0.0' dentro de un conjunto de hosts "loopback" para decidir una redireccion. FALSO POSITIVO (no abre sockets).
+   - B105 config/settings/prod.py:20  'insecure-default-change-me'. FALSO POSITIVO: es la guarda que RECHAZA esa clave en produccion.
+   - B105 users/views/user.py:148,170 ('' y 'changed'): reinicio de totp_secret y texto de auditoria. FALSOS POSITIVOS.
+   - B110 try/except/pass (3): dashboard/views/summary.py:74, scheduling/tasks/overdue_alerts.py:83, scheduling/tasks/schedule_notification.py:98.
+     REAL, severidad baja: tragan en silencio fallos al encolar alertas (Celery/Redis caido) sin dejar rastro. Sugerencia: logger.exception().
+12.2 Configuracion de despliegue (manage.py check --deploy)
+  Con config.settings.prod: 0 avisos de seguridad (HSTS, SSL redirect, cookies Secure, SECRET_KEY, DEBUG: todos correctos).
+  Con los settings de desarrollo del contenedor aparecen W004/W008/W009/W012/W016/W018 (HSTS, SSL, SECRET_KEY, DEBUG...): esperado en
+  desarrollo, pero confirma que el contenedor actual NO debe usarse en produccion.
+12.3 Dependencias del backend (pip-audit, 153 paquetes) - 64 vulnerabilidades conocidas en 4 paquetes
+  Paquete            Version instalada   Vulnerabilidades   Version con correccion
+  Django                 5.2.17               15             5.2.20 (rama 5.2)
+  Pillow                 12.3.0               44             13.0.0 (salto de version mayor)
+  djangorestframework    3.18.0                3             3.18.2
+  daphne                 4.1.2                 2             4.2.2
+  F-05 [Alta]  Actualizar Django a >= 5.2.20 y DRF a >= 3.18.2: son parches de la misma rama, de bajo riesgo; correr la suite despues.
+  F-06 [Alta]  Pillow 13.x es version mayor: probar la subida de imagenes/QR (equipment) y los adjuntos antes de fijar la version.
+  F-07 [Media] Daphne 4.2.2 (servidor ASGI de WebSocket/realtime).
+  Detalle: seguridad/pip-audit_backend_2026-12-17.json. NOTA: los identificadores CVE/GHSA son los que devuelve la herramienta en la fecha de la
+  prueba; no se verificaron uno a uno ni su explotabilidad en esta aplicacion.
+12.4 Dependencias del frontend (pnpm audit): 63 avisos (6 bajos, 25 moderados, 30 altos, 2 criticos)
+  SOLO PRODUCCION (lo que viaja al navegador): 6 avisos (5 altos, 1 moderado)
+   - react-router 7.18.3 -> >= 7.18.5 (DoS por manifiesto de rutas, contaminacion de prototipo en turbo-stream, XSS en meta refresh).
+   - follow-redirects 1.16.0 -> >= 1.16.2 (dependencia de axios; fuga de cabeceras sensibles en redirecciones).
+   Evaluacion (NO verificada con una prueba de explotacion): las fallas de react-router afectan sobre todo al modo framework/SSR y follow-redirects
+   se usa en Node, no en el navegador (axios usa XHR), por lo que el riesgo practico en este SPA parece bajo. Aun asi conviene actualizar.
+  SOLO DESARROLLO (57 avisos): vite 7.3.3 (critico: servidor de desarrollo expuesto en red permite ejecucion remota; corregido en >= 7.3.8),
+   cross-spawn (critico, Windows), vitest/mocker, esbuild, postcss, undici, brace-expansion, minimatch, etc.
+   Riesgo: solo afecta a quien ejecute 'vite'/'vitest'; mitigacion inmediata: NO usar 'vite --host' en redes no confiables. Actualizar vite >= 7.3.8.
+  Detalle: seguridad/pnpm-audit_frontend_2026-12-17.json y ..._solo-produccion_2026-12-17.json.
+12.5 Codigo del frontend (eslint-plugin-security)
+  15 'detect-object-injection' (acceso a objetos por clave variable, p. ej. mapas de etiquetas/tonos): ruido habitual, sin entrada del usuario
+  sin validar revisada. 1 'detect-non-literal-regexp' (lib/api.ts:38): el nombre de la cookie se escapa antes de construir la expresion: FALSO POSITIVO.
+  Pendiente (no revisado en esta ronda): ubicacion de los tokens (la app usa cookies JWT; localStorage guarda solo datos de usuario), cabeceras
+  CSP/X-Frame del servidor web y pruebas de subida de archivos maliciosos.
+
+13. RONDA 2 - LATENCIA Y CARGA HTTP (backend local, Docker, servidor de desarrollo)
+==============================================================================================================
+  Endpoint                                   conc peticiones     p50     p95     rps  codigos HTTP
+  GET /api/v1/health/ (BD + Redis)              1         40    17.8    34.9    45.7  {'200': 40}
+  GET /api/v1/health/ (BD + Redis)             10        200   105.9   431.4    82.6  {'200': 160, '429': 40}
+  GET /api/v1/health/ (BD + Redis)             25        300   149.7   259.3   151.8  {'429': 300}
+  GET /api/v1/users/me/ sin sesion (401)        1         40     7.4    31.7    78.9  {'401': 40}
+  GET /api/v1/users/me/ sin sesion (401)       10        200    72.0   185.9   121.0  {'401': 200}
+  GET /api/v1/users/me/ sin sesion (401)       25        300   153.3   256.2   147.0  {'401': 300}
+  POST login usuario inexistente (401)          1         40    13.6    56.6    50.0  {'401': 20, '429': 20}
+  POST login usuario inexistente (401)         10        200    56.3   125.5   158.8  {'429': 200}
+  POST login usuario inexistente (401)         25        300   123.8   262.3   169.4  {'429': 300}
+  Conclusion: sin concurrencia, health 18 ms, /users/me/ 7 ms, login 14 ms (R1: 20 / 8 / 17 ms): sin regresion. El limitador de peticiones sigue
+  activo (health anonimo a partir del cupo; login a las 20 peticiones/min por IP) => proteccion contra fuerza bruta confirmada de nuevo.
+  Como en R1, las filas con 429 miden la ruta de rechazo, no la capacidad. NO se repitio la medicion por endpoint autenticado (seccion 4) ni la de
+  escala de 20.000 equipos: dependen de la BD desechable 'qa_pg' de la ronda 1; sus cifras siguen vigentes como referencia.
+
+14. RONDA 2 - ESTADO DE LAS PRUEBAS Y CAMBIOS
+==============================================================================================================
+  * frontend: 20 archivos, 395 pruebas OK + 2 'fallo esperado' (A-05); 'tsc -b' sin errores; 'vite build' OK.
+  * Corregido: src/components/ui/ui.test.tsx importaba './Form', componente que NUNCA estuvo en Git ni lo usa ningun archivo; el archivo de prueba
+    completo no cargaba (38 pruebas sin ejecutar) y 'tsc -b' / 'npm run build' fallaban. Se elimino el bloque huerfano describe("Form").
+  * Reorganizacion sin cambios de logica: src/utils/ ahora esta agrupado por carpetas de dominio (catalog, dashboard, equipment, failures,
+    maintenance, scheduling, users, workorders); EbMobile se renombro a mobil (solo carpeta y referencias en documentacion).
+  * Archivos nuevos: frontend/src/test/a11y.test.tsx, frontend/eslint.audit.config.js (uso: npx eslint -c eslint.audit.config.js src).
+  * Dependencias de desarrollo instaladas por el equipo: backend bandit, pip-audit, pytest-benchmark, locust (pytest-benchmark y locust no se
+    usaron en esta ronda); frontend vitest-axe, axe-core, eslint-plugin-jsx-a11y, eslint-plugin-security, rollup-plugin-visualizer (este ultimo
+    tampoco se uso: el tamano del bundle se midio directamente sobre dist/).
+  * Backend: NO se volvio a ejecutar la suite completa en esta ronda (ultima corrida completa: 130/130 en 'equipment'; resultados generales en
+    REPORTE_PRUEBAS_QA.txt).
+
+15. RECOMENDACIONES PRIORIZADAS (ronda 2)
+--------------------------------------------------------------------------------------------------------------
+  1. [HECHO] Django, DRF y daphne actualizados (F-05, F-07); [Alta, pendiente] Pillow 13 con pruebas de imagenes (F-06).
+  2. [HECHO] react-router-dom y follow-redirects; [Media, pendiente] vite >= 7.3.8 y demas dependencias de desarrollo (12.4).
+  3. [HECHO] A-05 (nombre accesible de los dialogos); [Media, pendiente] revisar las 14 etiquetas de A-06 y A-07/A-08.
+  4. [Baja]  Registrar en log los 3 try/except/pass de 12.1.
+  5. [Baja]  Anadir 'pip-audit' y 'pnpm audit --prod' a CI para detectar dependencias vulnerables antes de desplegar.
+  6. Siguen vigentes las recomendaciones 1 a 6 de la seccion 8.
+
+16. CORRECCIONES APLICADAS (2026-12-17, despues de la medicion)
+==============================================================================================================
+  C-01 A-05 corregido: frontend/src/components/ui/Modal.tsx usa useId() y aria-labelledby apuntando al titulo (h2). Afecta tambien a ConfirmDialog.
+       Las 2 pruebas axe que estaban como 'it.fails' pasaron a 'it' y pasan.
+  C-02 Backend (requirements/base.txt): Django 5.2.17 -> 5.2.20, djangorestframework 3.18.0 -> 3.18.2, daphne 4.1.2 -> 4.2.2.
+       Verificacion: suite completa del backend 1040 pruebas OK (5 min, BD de pruebas recreada); 'makemigrations --check': sin cambios.
+       pip-audit tras actualizar: 0 vulnerabilidades en Django, DRF y daphne; QUEDA SOLO Pillow 12.3.0 (42 avisos, correccion en 13.0.0, salto
+       mayor: NO se actualizo; requiere probar imagenes/QR/adjuntos). Detalle: seguridad/pip-audit_backend_despues-de-actualizar_2026-12-17.json.
+       NOTA: el contenedor 'web' recibio las versiones con pip; para que persistan hay que reconstruir la imagen (docker compose build web).
+  C-03 Frontend: react-router-dom ^7.18.3 -> ^7.18.8 (instala 7.18.8) y follow-redirects (transitiva de axios) 1.16.0 -> 1.16.3 (solo lockfile).
+       pnpm audit --prod: "No known vulnerabilities found" (antes 6 avisos). pnpm audit completo: 63 -> 57 avisos (6 bajos, 24 moderados,
+       25 altos, 2 criticos), TODOS en herramientas de desarrollo (vite 7.3.3, cross-spawn, vitest, etc.): siguen pendientes.
+       Verificacion: tsc -b OK, vite build OK (14,7 s), frontend 20 archivos / 397 pruebas OK / 0 fallos.
+  PENDIENTE: Pillow 13; vite >= 7.3.8 y resto de dependencias de desarrollo; A-06/A-07/A-08 (etiquetas, teclado, autofocus); los 3 try/except/pass.
+  Incidente de la ronda: una corrida completa de pytest interrumpida antes dejo un proceso huerfano en el contenedor 'web' que bloqueaba la BD de
+  pruebas; se confirmo que ya no queda ninguno y la suite se repitio desde cero con --create-db.
+
+FIN DEL REPORTE

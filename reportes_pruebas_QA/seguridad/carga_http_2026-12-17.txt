@@ -1,0 +1,14 @@
+{'endpoint': 'GET /api/v1/health/ (BD + Redis)', 'concurrencia': 1, 'peticiones': 40, 'p50': 17.8, 'p95': 34.9, 'max': 112.8, 'rps': 45.7, 'codigos': {200: 40}}
+{'endpoint': 'GET /api/v1/health/ (BD + Redis)', 'concurrencia': 10, 'peticiones': 200, 'p50': 105.9, 'p95': 431.4, 'max': 488.3, 'rps': 82.6, 'codigos': {200: 160, 429: 40}}
+{'endpoint': 'GET /api/v1/health/ (BD + Redis)', 'concurrencia': 25, 'peticiones': 300, 'p50': 149.7, 'p95': 259.3, 'max': 270.1, 'rps': 151.8, 'codigos': {429: 300}}
+{'endpoint': 'GET /api/v1/users/me/ sin sesion (401)', 'concurrencia': 1, 'peticiones': 40, 'p50': 7.4, 'p95': 31.7, 'max': 33.2, 'rps': 78.9, 'codigos': {401: 40}}
+{'endpoint': 'GET /api/v1/users/me/ sin sesion (401)', 'concurrencia': 10, 'peticiones': 200, 'p50': 72.0, 'p95': 185.9, 'max': 225.6, 'rps': 121.0, 'codigos': {401: 200}}
+{'endpoint': 'GET /api/v1/users/me/ sin sesion (401)', 'concurrencia': 25, 'peticiones': 300, 'p50': 153.3, 'p95': 256.2, 'max': 284.0, 'rps': 147.0, 'codigos': {401: 300}}
+{'endpoint': 'POST login usuario inexistente (401)', 'concurrencia': 1, 'peticiones': 40, 'p50': 13.6, 'p95': 56.6, 'max': 63.7, 'rps': 50.0, 'codigos': {401: 20, 429: 20}}
+{'endpoint': 'POST login usuario inexistente (401)', 'concurrencia': 10, 'peticiones': 200, 'p50': 56.3, 'p95': 125.5, 'max': 155.0, 'rps': 158.8, 'codigos': {429: 200}}
+{'endpoint': 'POST login usuario inexistente (401)', 'concurrencia': 25, 'peticiones': 300, 'p50': 123.8, 'p95': 262.3, 'max': 284.2, 'rps': 169.4, 'codigos': {429: 300}}
+Traceback (most recent call last):
+  File "D:\_Versiones_nuevos del proyecto\nuevo2\softwarebiomedicos\reportes_pruebas_QA\scripts\load_http.py", line 61, in <module>
+    json.dump(out, open(sys.argv[1], "w"), indent=1)
+                        ~~~~~~~~^^^
+IndexError: list index out of range
