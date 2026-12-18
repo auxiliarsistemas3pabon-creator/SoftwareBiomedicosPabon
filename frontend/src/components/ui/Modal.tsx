@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 
@@ -31,6 +31,7 @@ export function Modal({
   size = "md",
   nested = false,
 }: ModalProps) {
+  const titleId = useId();
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -65,6 +66,7 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
         className={cn(
           "relative z-10 rounded-xl border border-app bg-surface shadow-xl",
           sizes[size],
@@ -77,6 +79,7 @@ export function Modal({
           )}
         >
           <h2
+            id={titleId}
             className={cn(
               "font-semibold text-app",
               size === "xs" ? "text-sm" : "text-base",
